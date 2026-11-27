@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>My Gallery</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231c1f1d'/%3E%3Cpath d='M6 24l7-9 5 6 3-4 5 7z' fill='%2334c38f'/%3E%3Ccircle cx='22' cy='10' r='3' fill='%23e9efe9'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#141615;--sf:#1e2120;--sf2:#2a2e2c;--tx:#eef2ee;--mu:#9aa39d;--ac:#34c38f;--dn:#e5645a;--cols:3;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
+:root[data-theme=light]{--bg:#f5f7f5;--sf:#fff;--sf2:#e6ebe7;--tx:#161a18;--mu:#5d6862;--ac:#12875f;color-scheme:light}
+@media(prefers-color-scheme:light){:root:not([data-theme=dark]):not([data-theme=light]){--bg:#f5f7f5;--sf:#fff;--sf2:#e6ebe7;--tx:#161a18;--mu:#5d6862;--ac:#12875f;color-scheme:light}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--tx);font:15px system-ui,sans-serif}
+body{display:flex;flex-direction:column;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+header{display:flex;align-items:center;gap:8px;padding:10px 14px}
+h1{font:600 22px Georgia,'Iowan Old Style',serif;margin:0;flex:1;letter-spacing:.2px}
+.ib{width:40px;height:40px;border-radius:12px;display:grid;place-items:center}.ib:active{background:var(--sf2)}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.bar{display:flex;gap:8px;padding:0 14px 8px;overflow-x:auto}
+.bar input,.bar select{background:var(--sf);color:var(--tx);border:1px solid var(--sf2);border-radius:10px;padding:8px 10px;font:inherit;min-width:0}
+.bar input{flex:1}
+main{flex:1;overflow-y:auto;padding:0 8px 12px}
+.gh{margin:14px 6px 6px;color:var(--mu);font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(var(--cols),1fr);gap:3px}
+.c{position:relative;aspect-ratio:1;background:var(--sf);border-radius:6px;overflow:hidden;user-select:none}
+.c img{width:100%;height:100%;object-fit:cover;display:block;-webkit-touch-callout:none}
+.c .b{position:absolute;left:5px;bottom:4px;font-size:11px;background:#000a;color:#fff;border-radius:6px;padding:1px 6px}
+.c .f{position:absolute;right:5px;top:5px;width:16px;height:16px;fill:#fff;stroke:none}
+.c.s{outline:3px solid var(--ac);outline-offset:-3px}.c.s::after{content:'✓';position:absolute;top:5px;left:5px;width:22px;height:22px;border-radius:50%;background:var(--ac);color:#04150e;display:grid;place-items:center;font-weight:700}
+.empty{text-align:center;color:var(--mu);padding:64px 24px;line-height:1.5}
+.empty b{display:block;color:var(--tx);font-size:17px;margin-bottom:6px}
+.pri{background:var(--ac);color:#04150e;border-radius:12px;padding:10px 18px;font-weight:600;margin-top:14px}
+.list{display:flex;flex-direction:column;gap:6px;padding:6px}
+.row{display:flex;align-items:center;gap:12px;background:var(--sf);border-radius:12px;padding:12px 14px;text-align:left;width:100%}
+.row small{color:var(--mu);margin-left:auto}
+nav{display:flex;background:var(--sf);border-top:1px solid var(--sf2)}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0;font-size:11px;color:var(--mu)}
+nav button.on{color:var(--ac)}
+.sel{position:fixed;left:0;right:0;bottom:0;padding:10px 10px calc(10px + env(safe-area-inset-bottom,0px));background:var(--sf);display:none;align-items:center;gap:2px;z-index:20;border-top:1px solid var(--sf2)}
+.sel.on{display:flex}.sel span{flex:1;font-weight:600;padding-left:6px}
+#v{position:fixed;inset:0;background:#000;z-index:30;display:none;flex-direction:column;color:#fff}
+#v.on{display:flex}
+#vs{flex:1;display:grid;place-items:center;overflow:hidden;touch-action:none}
+#vs img,#vs video{max-width:100%;max-height:100%;transition:transform .12s}
+.vt{display:flex;align-items:center;padding:calc(8px + env(safe-area-inset-top,0px)) 8px 8px;background:#000b}
+.vt.bt{padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px));justify-content:space-around}
+.vt span{flex:1;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+dialog{background:var(--sf);color:var(--tx);border:0;border-radius:18px;padding:20px;width:min(92vw,380px)}
+dialog::backdrop{background:#000a}
+dialog h3{margin:0 0 10px}dialog input[type=text],dialog input[type=password]{width:100%;padding:10px;border-radius:10px;border:1px solid var(--sf2);background:var(--bg);color:var(--tx);font:inherit}
+.dl{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}.dl button{padding:8px 14px;border-radius:10px}.dl .ok{background:var(--ac);color:#04150e;font-weight:600}.dl .no{background:var(--dn);color:#fff;font-weight:600}
+dialog p{color:var(--mu);line-height:1.45;margin:6px 0}
+#t{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--sf2);padding:10px 16px;border-radius:12px;z-index:60;display:none;max-width:90vw}
+.set{display:flex;align-items:center;gap:10px;background:var(--sf);border-radius:12px;padding:12px 14px;margin:6px}.set label{flex:1}
+.set select,.set input{background:var(--bg);color:var(--tx);border:1px solid var(--sf2);border-radius:8px;padding:6px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<header><h1 id="ttl">My Gallery</h1>
+<button class="ib" id="bAdd" aria-label="Import" data-i="plus"></button>
+<button class="ib" id="bSel" aria-label="Select" data-i="check"></button></header>
+<div class="bar" id="bar"><input id="q" type="search" placeholder="Search by name" aria-label="Search"><select id="so" aria-label="Sort"><option value="new">Newest</option><option value="old">Oldest</option><option value="az">Name A–Z</option><option value="za">Name Z–A</option><option value="big">Largest</option><option value="small">Smallest</option></select></div>
+<main id="m"></main>
+<nav id="nav"></nav>
+<div class="sel" id="sb"></div>
+<div id="v"><div class="vt"><button class="ib" id="vx" data-i="x" aria-label="Close"></button><span id="vn"></span><button class="ib" id="vi" data-i="info" aria-label="Info"></button></div>
+<div id="vs"></div><div class="vt bt" id="vb"></div></div>
+<dialog id="d"></dialog><div id="t" role="status"></div>
+<input type="file" id="fi" accept="image/*,video/*" multiple hidden><input type="file" id="fc" accept="image/*,video/*" capture="environment" hidden>
+<script>
+'use strict';
+const P={plus:'M12 5v14M5 12h14',check:'M5 12l5 5 9-10',photo:'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9h.01',video:'M3 6h13v12H3zM16 10l5-3v10l-5-3',album:'M5 4h14v16H5zM9 4v16',heart:'M12 20s-7-4.5-7-10a4 4 0 017-2.5A4 4 0 0119 10c0 5.500-7 10-7 10z',more:'M5 12h.01M12 12h.01M19 12h.01',x:'M6 6l12 12M18 6L6 18',share:'M12 3v12M7 8l5-5 5 5M5 14v6h14v-6',trash:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',info:'M12 11v6M12 7.500h.01M12 3a9 9 0 100 18 9 9 0 000-18z',pen:'M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3',lock:'M6 11h12v9H6zM8 11V8a4 4 0 018 0v3',cam:'M3 8h4l2-3h6l2 3h4v11H3zM12 17a3.500 3.500 0 100-7 3.500 3.500 0 000 7z',gear:'M12 15a3 3 0 100-6 3 3 0 000 6zM12 3v3M12 18v3M3 12h3M18 12h3',undo:'M9 7L4 12l5 5M4 12h11a5 5 0 010 8',all:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',fold:'M3 6h7l2 2h9v11H3z'};
+const ic=n=>`<svg viewBox="0 0 24 24"><path d="${P[n]}"/></svg>`;
+const fillI=()=>document.querySelectorAll('[data-i]').forEach(e=>e.innerHTML=ic(e.dataset.i));
+const $=s=>document.querySelector(s),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+let DB,items=[],view='photos',album=null,sel=new Set,selMode=false,vkey=null;
+const urls=new Map,vurls=new Map,S=JSON.parse(localStorage.mgS||'{}');
+const cfg=(k,d)=>S[k]??d,setCfg=(k,v)=>{S[k]=v;localStorage.mgS=JSON.stringify(S)};
+let albums=JSON.parse(localStorage.mgA||'[]');const saveA=()=>localStorage.mgA=JSON.stringify(albums);
+function toast(m){const t=$('#t');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',2600)}
+/* storage */
+function open(){return new Promise((res,rej)=>{const r=indexedDB.open('mygallery',1);r.onupgradeneeded=()=>r.result.createObjectStore('media',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+const tx=(m,f)=>new Promise((res,rej)=>{const t=DB.transaction('media',m),r=f(t.objectStore('media'));t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error)});
+const ign=new Set(JSON.parse(localStorage.mgX||'[]'));const put=o=>tx('readwrite',s=>s.put(o)),del=id=>{const x=items.find(i=>i.id===id);if(x&&x.srcId){ign.add(x.srcId);localStorage.mgX=JSON.stringify([...ign])}return tx('readwrite',s=>s.delete(id))},all=()=>tx('readonly',s=>s.getAll());
+/* dialogs */
+function dlg(html,btns){return new Promise(res=>{const d=$('#d');d.innerHTML=html;const r=el('div','dl');btns.forEach(([l,v,c])=>{const b=el('button',c,l);b.onclick=()=>{const val=d.querySelector('input')?d.querySelector('input').value:null;d.close();res(v===true?(val??true):v)};r.append(b)});d.append(r);d.onclose=()=>res(false);d.showModal();const i=d.querySelector('input');if(i)i.focus()})}
+const ask=(t,v='',type='text')=>dlg(`<h3>${t}</h3><input type="${type}" value="${v.replace(/"/g,'&quot;')}">`,[['Cancel',false],['Save',true,'ok']]);
+const sure=(t,p,l='Delete')=>dlg(`<h3>${t}</h3><p>${p}</p>`,[['Cancel',false],[l,true,'no']]);
+/* import + thumbs */
+function fmt(b){return b>1e6?(b/1e6).toFixed(1)+' MB':Math.max(1,Math.round(b/1e3))+' KB'}
+const dur=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+function sq(src,w,h){const c=document.createElement('canvas');c.width=c.height=300;const x=c.getContext('2d'),s=Math.min(w,h);x.drawImage(src,(w-s)/2,(h-s)/2,s,s,0,0,300,300);return new Promise(r=>c.toBlob(r,'image/jpeg',.8))}
+async function meta(f,isV){
+ if(!isV){const b=await createImageBitmap(f);const o={w:b.width,h:b.height,thumb:await sq(b,b.width,b.height)};b.close();return o}
+ const v=document.createElement('video'),u=typeof f==='string'?f:URL.createObjectURL(f);v.muted=true;v.preload='auto';v.src=u;
+ try{await new Promise((ok,no)=>{v.onloadeddata=ok;v.onerror=()=>no(new Error('codec'));setTimeout(()=>no(new Error('timeout')),8000)});
+  v.currentTime=Math.min(1,v.duration/2||0);await new Promise(ok=>{v.onseeked=ok;setTimeout(ok,2000)});
+  return{w:v.videoWidth,h:v.videoHeight,dur:v.duration,thumb:await sq(v,v.videoWidth,v.videoHeight)}}finally{URL.revokeObjectURL(u)}}
+const IMG=/\.(jpe?g|png|webp|gif|bmp|tiff?|heic|heif|avif|dng)$/i,VID=/\.(mp4|m4v|mov|mkv|webm|3gp|avi)$/i;
+const kind=f=>f.type.startsWith('video/')||VID.test(f.name)?'video':f.type.startsWith('image/')||IMG.test(f.name)?'image':null;
+async function importFiles(files){let n=0,bad=0;
+ for(const f of files){const k=kind(f),isV=k==='video';if(!k){bad++;continue}
+  if(items.some(i=>i.name===f.name&&i.size===f.size&&i.modified===f.lastModified)){continue}
+  let m={};try{m=await meta(f,isV)}catch(e){}try{const o={id:crypto.randomUUID(),name:f.name,type:isV?'video':'image',mime:f.type||(isV?'video/mp4':'image/jpeg'),size:f.size,added:Date.now(),modified:f.lastModified,blob:f,fav:false,album:null,trash:false,...m};
+   await put(o);items.push(o);n++;toast(`Importing… ${n}`)}catch(e){bad++}}
+ toast(`${n} imported${bad?`, ${bad} could not be read`:''}`);render()}
+/* vault crypto */
+const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))),ub=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function derive(pin,salt){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pin),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:250000,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function enc(key,buf){const iv=crypto.getRandomValues(new Uint8Array(12));return{iv,data:await crypto.subtle.encrypt({name:'AES-GCM',iv},key,buf)}}
+const dec=(key,o)=>crypto.subtle.decrypt({name:'AES-GCM',iv:o.iv},key,o.data);
+function lockVault(){vkey=null;vurls.forEach(u=>URL.revokeObjectURL(u));vurls.clear();if(view==='vault')go('photos')}
+async function unlock(){
+ let V=JSON.parse(localStorage.mgV||'null');
+ if(!V){const ok=await dlg('<h3>Create vault PIN</h3><p>Hidden items are encrypted in this browser with AES-GCM. If you forget the PIN they cannot be recovered. Browser storage is not as protected as native Android private storage.</p>',[['Cancel',false],['Continue',true,'ok']]);if(!ok)return false;
+  const p=await ask('Choose a PIN (4+ digits)','','password');if(!p||!/^\d{4,}$/.test(p)){if(p!==false)toast('PIN needs 4 or more digits');return false}
+  const p2=await ask('Confirm PIN','','password');if(p2!==p){toast('PINs did not match');return false}
+  const salt=crypto.getRandomValues(new Uint8Array(16)),k=await derive(p,salt),c=await enc(k,new TextEncoder().encode('ok'));
+  V={salt:b64(salt),iv:b64(c.iv),chk:b64(c.data),fails:0,until:0};localStorage.mgV=JSON.stringify(V);vkey=k;return true}
+ if(Date.now()<V.until){toast(`Too many attempts. Try again in ${Math.ceil((V.until-Date.now())/1000)}s`);return false}
+ const p=await ask('Enter vault PIN','','password');if(!p)return false;
+ try{const k=await derive(p,ub(V.salt));await dec(k,{iv:ub(V.iv),data:ub(V.chk)});V.fails=0;localStorage.mgV=JSON.stringify(V);vkey=k;return true}
+ catch{V.fails++;if(V.fails>=3)V.until=Date.now()+Math.min(300,30*2**(V.fails-3))*1000;localStorage.mgV=JSON.stringify(V);toast('Wrong PIN');return false}}
+async function hide(ids){if(!vkey&&!(await unlock()))return;
+ for(const id of ids){const it=byId(id);if(!it||it.hidden)continue;
+  const e=await enc(vkey,await (it.blob||await srcBlob(it)).arrayBuffer()),t=it.thumb?await enc(vkey,await it.thumb.arrayBuffer()):null;
+  const r={...it,hidden:true,fav:false,blob:null,src:null,thumb:null,enc:e,thumbEnc:t};await put(r);Object.assign(it,r);drop(id)}
+ toast(`${ids.length} hidden and encrypted`);clearSel()}
+async function unhide(ids){for(const id of ids){const it=byId(id);if(!it||!it.hidden)continue;
+  const blob=new Blob([await dec(vkey,it.enc)],{type:it.mime}),th=it.thumbEnc?new Blob([await dec(vkey,it.thumbEnc)],{type:'image/jpeg'}):null;
+  const r={...it,hidden:false,blob,thumb:th,enc:null,thumbEnc:null};await put(r);Object.assign(it,r);const u=vurls.get(id);if(u){URL.revokeObjectURL(u);vurls.delete(id)}}
+ toast('Restored to gallery');clearSel()}
+/* data helpers */
+const byId=id=>items.find(i=>i.id===id);
+function drop(id){const u=urls.get(id);if(u){URL.revokeObjectURL(u);urls.delete(id)}}
+const thumbUrl=it=>{if(it.hidden)return vurls.get(it.id);if(!it.thumb){if(it.type!=='image'||!it.blob)return'';if(!urls.has(it.id))urls.set(it.id,URL.createObjectURL(it.blob));return urls.get(it.id)}if(!urls.has(it.id))urls.set(it.id,URL.createObjectURL(it.thumb));return urls.get(it.id)};
+async function patch(ids,f){for(const id of ids){const it=byId(id);if(it){f(it);await put(it)}}render()}
+function list(){let l=items.filter(i=>view==='trash'?i.trash:view==='vault'?i.hidden&&!i.trash:!i.trash&&!i.hidden&&(view==='photos'?i.type==='image':view==='videos'?i.type==='video':view==='favs'?i.fav:view==='album'?i.album===album:true));
+ const q=$('#q').value.trim().toLowerCase();if(q)l=l.filter(i=>i.name.toLowerCase().includes(q)||(i.album||'').toLowerCase().includes(q));
+ const s=$('#so').value,C={new:(a,b)=>b.modified-a.modified,old:(a,b)=>a.modified-b.modified,az:(a,b)=>a.name.localeCompare(b.name),za:(a,b)=>b.name.localeCompare(a.name),big:(a,b)=>b.size-a.size,small:(a,b)=>a.size-b.size};return l.sort(C[s])}
+function lbl(t){const d=new Date(t),n=new Date(),D=x=>new Date(x.getFullYear(),x.getMonth(),x.getDate()),g=Math.round((D(n)-D(d))/864e5);return g===0?'Today':g===1?'Yesterday':d.toLocaleDateString(undefined,{month:'long',year:'numeric'})}
+/* render */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){io.unobserve(e.target);const it=byId(e.target.dataset.id);if(it)e.target.src=thumbUrl(it)||''}}),{rootMargin:'400px'});
+const TITLES={photos:'Photos',videos:'Videos',albums:'Albums',favs:'Favorites',vault:'Hidden Vault',trash:'Recently Deleted',set:'Settings',album:''};
+function go(v,a){view=v;album=a||null;clearSel(true);history.replaceState(null,'');render()}
+async function render(){
+ const m=$('#m');$('#ttl').textContent=view==='album'?album:TITLES[view]||'My Gallery';
+ const gal=!['albums','set'].includes(view);$('#bar').style.display=gal?'flex':'none';$('#bSel').style.display=gal?'':'none';$('#bAdd').style.display=['photos','videos','album'].includes(view)||view==='vault'&&0?'':'none';
+ const nv={photos:'photos',videos:'videos',albums:'albums',album:'albums',favs:'favs'}[view]||'more';
+ $('#nav').innerHTML='';[['photos','photo','Photos'],['videos','video','Videos'],['albums','album','Albums'],['favs','heart','Favorites'],['more','more','More']].forEach(([k,i,l])=>{const b=el('button',k===nv?'on':'');b.innerHTML=ic(i)+'<span>'+l+'</span>';b.onclick=()=>k==='more'?more():go(k);$('#nav').append(b)});
+ m.innerHTML='';m.scrollTop=0;
+ if(view==='set')return settings(m);if(view==='albums')return albumsView(m);
+ if(view==='vault'){for(const it of items)if(it.hidden&&it.thumbEnc&&!vurls.has(it.id)&&vkey)try{vurls.set(it.id,URL.createObjectURL(new Blob([await dec(vkey,it.thumbEnc)],{type:'image/jpeg'})))}catch{}}
+ const l=list();document.documentElement.style.setProperty('--cols',cfg('cols',3));
+ if(view==='trash'&&l.length){const b=el('button','pri','Empty trash ('+l.length+')');b.onclick=async()=>{if(await sure('Empty trash?','These items are removed from My Gallery’s database permanently. Original files on your phone are not touched.','Delete forever')){for(const i of l){await del(i.id);drop(i.id);items.splice(items.indexOf(i),1)}render()}};m.append(b)}
+ if(!l.length){const e=el('div','empty');e.innerHTML=view==='trash'?'<b>Trash is empty</b>Deleted items stay here for '+cfg('ret',30)+' days.':view==='favs'?'<b>No favorites yet</b>Open a photo and tap the heart.':'<b>Nothing here yet</b>Import photos and videos to build your gallery. Android lets the browser read only the files you choose.';
+  if(['photos','videos','album'].includes(view)){const b=el('button','pri','Import from device');b.onclick=()=>$('#fi').click();e.append(b)}m.append(e);return}
+ const grp=!['az','za','big','small'].includes($('#so').value);let g,last='';
+ l.forEach((it,idx)=>{const L=grp?lbl(it.modified):'';if(grp&&L!==last){last=L;m.append(el('div','gh',L));g=el('div','grid');m.append(g)}if(!g||!grp&&idx===0){g=el('div','grid');m.append(g)}
+  const c=el('div','c'+(sel.has(it.id)?' s':''));const im=document.createElement('img');im.dataset.id=it.id;im.alt=it.name;im.draggable=false;c.append(im);io.observe(im);
+  if(it.type==='video'){c.append(el('span','b','▶ '+dur(it.dur||0)))}if(it.fav){const f=document.createElementNS('http://www.w3.org/2000/svg','svg');f.setAttribute('class','f');f.setAttribute('viewBox','0 0 24 24');f.innerHTML=`<path d="${P.heart}"/>`;c.append(f)}
+  let t,lp=false;c.onpointerdown=()=>{lp=false;t=setTimeout(()=>{lp=true;selMode=true;toggle(it.id)},450)};c.onpointerup=c.onpointerleave=c.onpointercancel=()=>clearTimeout(t);
+  c.onclick=()=>{if(lp)return;selMode||sel.size?toggle(it.id):openV(l,idx)};c.oncontextmenu=e=>e.preventDefault();g.append(c)});
+ bar()}
+function toggle(id){sel.has(id)?sel.delete(id):sel.add(id);if(!sel.size)selMode=false;render()}
+function clearSel(q){sel.clear();selMode=false;$('#sb').classList.remove('on');if(!q)render()}
+function bar(){const b=$('#sb');b.innerHTML='';b.classList.toggle('on',selMode||sel.size>0);if(!sel.size&&!selMode)return;
+ const ids=()=>[...sel],add=(i,l,f)=>{const x=el('button','ib');x.innerHTML=ic(i);x.setAttribute('aria-label',l);x.onclick=f;b.append(x)};
+ const x=el('button','ib');x.innerHTML=ic('x');x.onclick=()=>clearSel();b.append(x);b.append(el('span','',sel.size+' selected'));
+ add('all','Select all',()=>{list().forEach(i=>sel.add(i.id));selMode=true;render()});
+ if(view==='trash'){add('undo','Restore',async()=>{await patch(ids(),i=>{i.trash=false;i.deletedAt=null});clearSel()});add('trash','Delete forever',async()=>{if(await sure('Delete forever?',sel.size+' item(s) removed from My Gallery. Original device files are untouched.','Delete forever')){for(const id of ids()){await del(id);drop(id);items.splice(items.findIndex(i=>i.id===id),1)}clearSel()}});return}
+ if(view==='vault'){add('undo','Restore to gallery',async()=>{await unhide(ids())});add('trash','Delete',async()=>{if(await sure('Delete permanently?','Encrypted items are erased from this app.','Delete')){for(const id of ids()){await del(id);items.splice(items.findIndex(i=>i.id===id),1)}clearSel()}});return}
+ add('heart','Favorite',async()=>{await patch(ids(),i=>i.fav=!i.fav);clearSel()});
+ add('album','Add to album',async()=>{const a=await pickAlbum();if(a){await patch(ids(),i=>i.album=a);toast('Added to '+a);clearSel()}});
+ add('lock','Hide',async()=>{await hide(ids());render()});add('share','Share',()=>share(ids().map(byId)));
+ add('trash','Delete',async()=>{await trash(ids());clearSel()})}
+async function trash(ids){await patch(ids,i=>{i.trash=true;i.deletedAt=Date.now()});toast(ids.length+' moved to Recently Deleted')}
+async function pickAlbum(){if(!albums.length){const n=await newAlbum();return n}
+ return new Promise(res=>{const d=$('#d');d.innerHTML='<h3>Add to album</h3>';const l=el('div','list');albums.forEach(a=>{const b=el('button','row',a);b.onclick=()=>{d.close();res(a)};l.append(b)});const n=el('button','row','New album…');n.onclick=async()=>{d.close();res(await newAlbum())};l.append(n);d.append(l);d.onclose=()=>res(null);d.showModal()})}
+async function newAlbum(){const n=(await ask('New album name'))?.toString().trim();if(!n)return null;if(albums.includes(n)){toast('That album already exists');return n}albums.push(n);saveA();return n}
+async function share(l){const files=await Promise.all(l.map(async i=>new File([i.blob||await srcBlob(i)],i.name,{type:i.mime})));
+ if(navigator.canShare&&navigator.canShare({files})){try{await navigator.share({files});return}catch(e){if(e.name==='AbortError')return}}
+ for(const f of files){const a=document.createElement('a'),u=URL.createObjectURL(f);a.href=u;a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(u),4000)}toast('Sharing not supported here. Saved a copy to Downloads.')}
+/* views */
+function albumsView(m){const l=el('div','list');
+ const n=el('button','row');n.innerHTML=ic('plus')+'<span>New album</span>';n.onclick=async()=>{if(await newAlbum())render()};l.append(n);
+ albums.forEach(a=>{const c=items.filter(i=>i.album===a&&!i.trash&&!i.hidden).length,b=el('button','row');b.innerHTML=ic('fold')+'<span></span><small>'+c+'</small>';b.children[1].textContent=a;b.onclick=()=>go('album',a);l.append(b)});
+ if(!albums.length)l.append(Object.assign(el('div','empty'),{innerHTML:'<b>No albums yet</b>Albums group photos without moving the originals.'}));m.append(l)}
+function more(){const d=$('#d');d.innerHTML='<h3>More</h3>';const l=el('div','list');
+ [['cam','Camera',()=>$('#fc').click()],['lock','Hidden Vault',async()=>{if(vkey||await unlock())go('vault')}],['trash','Recently Deleted',()=>go('trash')],['fold','Scan for media',()=>window.AndroidGallery?scanDevice():scanFolder()],['gear','Settings',()=>go('set')]].forEach(([i,t,f])=>{const b=el('button','row');b.innerHTML=ic(i)+'<span>'+t+'</span>';b.onclick=()=>{d.close();f()};l.append(b)});d.append(l);d.onclose=null;d.showModal()}
+async function settings(m){const row=(t,c)=>{const r=el('div','set');r.append(el('label','',t),c);m.append(r)};
+ const th=el('select');[['auto','System'],['dark','Dark'],['light','Light']].forEach(([v,t])=>th.add(new Option(t,v,0,cfg('theme','dark')===v)));th.onchange=()=>{setCfg('theme',th.value);applyTheme()};row('Theme',th);
+ const cl=el('input');cl.type='range';cl.min=2;cl.max=6;cl.value=cfg('cols',3);cl.oninput=()=>{setCfg('cols',cl.value);document.documentElement.style.setProperty('--cols',cl.value)};row('Grid columns',cl);
+ const rt=el('select');[7,15,30,60,0].forEach(v=>rt.add(new Option(v?v+' days':'Never',v,0,cfg('ret',30)===v)));rt.onchange=()=>setCfg('ret',+rt.value);row('Empty trash after',rt);
+ const lk=el('select');[['1','1 minute'],['5','5 minutes'],['0','When app is hidden']].forEach(([v,t])=>lk.add(new Option(t,v,0,String(cfg('lock',0))===v)));lk.onchange=()=>setCfg('lock',+lk.value);row('Auto-lock vault',lk);
+ const act=(t,f)=>{const b=el('button','row',t);b.style.margin='6px';b.style.width='calc(100% - 12px)';b.onclick=f;m.append(b)};
+ act('Lock vault now',()=>{lockVault();toast('Vault locked')});
+ const e=navigator.storage&&navigator.storage.estimate?await navigator.storage.estimate():null,live=items.filter(i=>!i.trash),sz=items.reduce((a,i)=>a+(i.size||0),0);
+ const p=el('p','empty');p.innerHTML='';p.textContent=`${live.filter(i=>i.type==='image'&&!i.hidden).length} photos · ${live.filter(i=>i.type==='video'&&!i.hidden).length} videos · ${items.filter(i=>i.hidden).length} hidden · ${items.filter(i=>i.trash).length} in trash. Library ${fmt(sz)}${e?' of '+fmt(e.quota)+' available to this app':''}. This is app storage, not total phone storage. Full MediaStore access, moving or deleting original files, and native private storage need a Kotlin WebView bridge.`;m.append(p)}
+function applyTheme(){const t=cfg('theme','dark');if(t==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.dataset.theme=t}
+/* viewer */
+let V={l:[],i:0,url:null,sc:1};
+async function openV(l,i){V.l=l;V.i=i;$('#v').classList.add('on');history.pushState({v:1},'');await showV()}
+function closeV(){$('#v').classList.remove('on');$('#vs').innerHTML='';if(V.url)URL.revokeObjectURL(V.url);V.url=null}
+async function showV(){const it=V.l[V.i];if(!it)return closeV();$('#vn').textContent=it.name;V.sc=1;if(V.url)URL.revokeObjectURL(V.url);
+ let blob;try{blob=it.blob||await srcBlob(it)}catch{toast('Could not open this file');return closeV()}if(it.hidden){try{blob=new Blob([await dec(vkey,it.enc)],{type:it.mime})}catch{toast('Vault is locked');return closeV()}}
+ V.url=URL.createObjectURL(blob);const s=$('#vs');s.innerHTML='';let x;
+ if(it.type==='video'){x=document.createElement('video');x.controls=true;x.playsInline=true;x.src=V.url;x.onerror=()=>toast('This video format is not supported by your browser.');const sp=el('select');sp.style.cssText='position:absolute;top:70px;right:12px;background:#000a;color:#fff;border:0;border-radius:8px;padding:4px';[.5,.75,1,1.25,1.5,2].forEach(v=>sp.add(new Option(v+'x',v,0,v===1)));sp.onchange=()=>x.playbackRate=+sp.value;s.append(sp)}
+ else{x=document.createElement('img');x.src=V.url;x.alt=it.name;x.draggable=false}
+ s.append(x);vbar(it)}
+function vbar(it){const b=$('#vb');b.innerHTML='';const add=(i,l,f)=>{const x=el('button','ib');x.innerHTML=ic(i);x.setAttribute('aria-label',l);x.onclick=f;b.append(x)};
+ if(!it.hidden)add('heart',it.fav?'Unfavorite':'Favorite',async()=>{it.fav=!it.fav;await put(it);toast(it.fav?'Added to favorites':'Removed');render()});
+ add('share','Share',async()=>{if(it.hidden){toast('Restore from vault to share');return}share([it])});
+ add('pen','Rename',async()=>{const dot=it.name.lastIndexOf('.'),ext=dot>0?it.name.slice(dot):'',base=dot>0?it.name.slice(0,dot):it.name;const n=(await ask('Rename',base))?.toString().trim();if(!n)return;
+  if(/[\\/:*?"<>|]/.test(n))return toast('Name contains invalid characters');if(items.some(o=>o!==it&&o.name===n+ext))return toast('That name is already used');it.name=n+ext;await put(it);$('#vn').textContent=it.name;render()});
+ if(!it.hidden)add('lock','Hide',async()=>{await hide([it.id]);V.l.splice(V.i,1);V.i=Math.min(V.i,V.l.length-1);showV();render()});
+ add('trash',it.hidden?'Delete':'Move to trash',async()=>{if(it.hidden){if(!await sure('Delete permanently?','This encrypted item is erased from the app.','Delete'))return;await del(it.id);items.splice(items.indexOf(it),1)}else await trash([it.id]);V.l.splice(V.i,1);V.i=Math.min(V.i,V.l.length-1);showV();render()})}
+function nav(d){const n=V.i+d;if(n>=0&&n<V.l.length){V.i=n;showV()}}
+(()=>{const s=$('#vs');let x0=0,pd=0,last=0;
+ s.addEventListener('touchstart',e=>{if(e.touches.length===2)pd=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);else{x0=e.touches[0].clientX;const n=Date.now();if(n-last<300&&s.firstChild&&s.querySelector('img')){V.sc=V.sc>1?1:2.5;s.querySelector('img').style.transform=`scale(${V.sc})`}last=n}},{passive:true});
+ s.addEventListener('touchmove',e=>{if(e.touches.length===2&&pd){const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY),im=s.querySelector('img');if(im){V.sc=Math.min(6,Math.max(1,V.sc*d/pd));pd=d;im.style.transform=`scale(${V.sc})`}}},{passive:true});
+ s.addEventListener('touchend',e=>{if(pd){pd=0;return}if(V.sc>1||e.changedTouches.length!==1)return;const dx=e.changedTouches[0].clientX-x0;if(Math.abs(dx)>70)nav(dx<0?1:-1)});
+ document.addEventListener('keydown',e=>{if(!$('#v').classList.contains('on'))return;if(e.key==='ArrowRight')nav(1);if(e.key==='ArrowLeft')nav(-1);if(e.key==='Escape')history.back()})})();
+$('#vx').onclick=()=>history.back();window.onpopstate=()=>{if($('#v').classList.contains('on'))closeV()};
+$('#vi').onclick=()=>{const it=V.l[V.i];const r=[['Name',it.name],['Type',it.mime],['Size',fmt(it.size)],['Resolution',it.w?it.w+' × '+it.h:'—'],['Modified',new Date(it.modified).toLocaleString()],['Imported',new Date(it.added).toLocaleString()],['Album',it.album||'—']];if(it.dur)r.push(['Duration',dur(it.dur)]);
+ const d=$('#d');d.innerHTML='<h3>Details</h3>';r.forEach(([k,v])=>{const p=el('p');p.textContent=k+': '+v;d.append(p)});const b=el('div','dl');const o=el('button','ok','Close');o.onclick=()=>d.close();b.append(o);d.append(b);d.onclose=null;d.showModal()};
+/* device scanning */
+async function srcBlob(it){const r=await fetch(it.src);if(!r.ok)throw new Error('fetch');return r.blob()}
+async function scanDevice(){const A=window.AndroidGallery;if(!A||scanDevice.on)return;scanDevice.on=true;
+ try{const found=JSON.parse(A.scan()),have=new Set(items.map(i=>i.srcId).filter(Boolean));let n=0;
+  for(const d of found){if(have.has(d.id)||ign.has(d.id))continue;const src='https://appassets.androidplatform.net/media/'+d.id;
+   try{let m={};try{m=await meta(d.type==='video'?src:new File([await (await fetch(src)).blob()],d.name,{type:d.mime}),d.type==='video')}catch(e){}
+    const o={id:crypto.randomUUID(),srcId:d.id,src,name:d.name,type:d.type,mime:d.mime,size:d.size,added:Date.now(),modified:d.modified,blob:null,fav:false,album:null,trash:false,...m};
+    await put(o);items.push(o);if(++n%25===0){toast('Scanning… '+n+' found');render()}}catch(e){}}
+  if(n){toast(n+' new items found');render()}}finally{scanDevice.on=false}}
+async function scanFolder(){if(!window.showDirectoryPicker)return toast('This browser cannot pick whole folders. Use Import, or the Android app wrapper for automatic scanning.');
+ try{const root=await showDirectoryPicker({mode:'read'}),fs=[];const walk=async d=>{for await(const [n,h] of d.entries()){if(h.kind==='directory')await walk(h);else if(kind({name:n,type:''}))fs.push(await h.getFile())}};
+  await walk(root);toast(fs.length+' media files found');await importFiles(fs)}catch(e){if(e.name!=='AbortError')toast('Could not read that folder')}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)scanDevice()});
+/* wiring */
+$('#bAdd').onclick=()=>$('#fi').click();$('#bSel').onclick=()=>{selMode=!selMode;if(!selMode)sel.clear();render()};
+$('#fi').onchange=e=>{importFiles([...e.target.files]);e.target.value=''};$('#fc').onchange=e=>{importFiles([...e.target.files]);e.target.value=''};
+let qt;$('#q').oninput=()=>{clearTimeout(qt);qt=setTimeout(render,200)};$('#so').value=cfg('sort','new');$('#so').onchange=()=>{setCfg('sort',$('#so').value);render()};
+let idle;const arm=()=>{clearTimeout(idle);const m=cfg('lock',0);if(vkey&&m)idle=setTimeout(lockVault,m*60000)};['pointerdown','keydown'].forEach(e=>addEventListener(e,arm));
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&vkey&&cfg('lock',0)===0)lockVault()});
+(async()=>{fillI();applyTheme();try{DB=await open();items=await all();
+ const r=cfg('ret',30);if(r){const lim=Date.now()-r*864e5;for(const i of items.filter(i=>i.trash&&i.deletedAt<lim)){await del(i.id);items.splice(items.indexOf(i),1)}}
+ if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){$('#m').innerHTML='<div class="empty"><b>Storage unavailable</b>This browser blocked IndexedDB, so My Gallery cannot save your library. Disable private browsing and reload.</div>';return}
+ render();scanDevice()})();
+</script></body></html>
